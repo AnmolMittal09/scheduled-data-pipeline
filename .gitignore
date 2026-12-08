@@ -1,0 +1,51 @@
+# Generated datasets
+data/
+*.parquet
+*.crc
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+.venv-airflow/
+venv/
+
+# Credentials
+.env
+.env.*
+*password*.json
+*.pem
+*.key
+
+# Backup files
+*.bak
+*.tmp
+
+# Java dependencies
+*.jar
+
+# Runtime logs
+*.log
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local runtime and backups
+airflow/
+backups/
+java/
+
+# Runtime directories
+logs/
+jars/
+
+# Database backups
+*.dump
+*.backup
+
+# Allow sample environment configuration
+!.env.example
