@@ -1,4 +1,3 @@
-
 from datetime import timedelta
 from pathlib import Path
 
@@ -7,7 +6,16 @@ import pendulum
 from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 
+
 PROJECT_DIR = Path.home() / "scheduled-data-pipeline"
+
+BATCH_DATE = (
+    "{{ data_interval_end.in_timezone('Asia/Kolkata')"
+    ".strftime('%Y-%m-%d') }}"
+)
+
+HOLD_SECONDS = "{{ dag_run.conf.get('hold_seconds', 0) }}"
+
 
 with DAG(
     dag_id="scheduled_data_pipeline",
@@ -26,12 +34,23 @@ with DAG(
     tags=["postgresql", "pyspark", "etl"],
 ) as dag:
 
-    run_pipeline = BashOperator(
-        task_id="run_pipeline",
+    extract_task = BashOperator(
+        task_id="extract_data",
         bash_command=(
-            f'bash "{PROJECT_DIR}/scripts/run_pipeline.sh" '
-            '"{{ data_interval_end.in_timezone(\'Asia/Kolkata\').strftime(\'%Y-%m-%d\') }}" '
-            '"{{ dag_run.conf.get(\'hold_seconds\', 0) }}"'
+            f'bash "{PROJECT_DIR}/scripts/run_extract.sh" '
+            f'"{BATCH_DATE}"'
         ),
         execution_timeout=timedelta(minutes=15),
     )
+
+    transform_task = BashOperator(
+        task_id="transform_data",
+        bash_command=(
+            f'bash "{PROJECT_DIR}/scripts/run_transform.sh" '
+            f'"{BATCH_DATE}" '
+            f'"{HOLD_SECONDS}"'
+        ),
+        execution_timeout=timedelta(minutes=15),
+    )
+
+    extract_task >> transform_task
